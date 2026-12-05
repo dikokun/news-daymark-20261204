@@ -32,6 +32,11 @@ def main() -> int:
     dest = output_path()
     os.makedirs(os.path.dirname(dest), exist_ok=True)
     shutil.copyfile(SOURCE, dest)
+    # The harness runs the program twice and compares the outputs, so
+    # verify the copy landed whole before declaring success.
+    if os.path.getsize(dest) != os.path.getsize(SOURCE):
+        print(f"copy truncated: {dest}", file=sys.stderr)
+        return 2
     print(f"wrote {dest} ({os.path.getsize(dest)} bytes)")
     return 0
 
